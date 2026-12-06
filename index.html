@@ -1,173 +1,278 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GST Document Extractor</title>
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0f766e">
+<title>GST Part A Extractor – J&B</title>
 <style>
-:root{--bg:#f7f8fa;--fg:#14202b;--mut:#5b6773;--card:#fff;--bd:#d9dee3;--ac:#0f766e}
-@media(prefers-color-scheme:dark){:root{--bg:#12171c;--fg:#e8edf1;--mut:#9aa6b2;--card:#1a2128;--bd:#2c3640;--ac:#2dd4bf}}
-*{box-sizing:border-box}body{margin:auto;padding:18px;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--fg);max-width:880px}
-h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:20px 0 6px;color:var(--ac)}p{color:var(--mut);margin:4px 0 10px}
-.tabs{display:flex;gap:8px;margin:12px 0}.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
-.drop{border:2px dashed var(--bd);border-radius:12px;padding:26px;text-align:center;cursor:pointer;background:var(--card)}.drop.on{border-color:var(--ac)}
-button,select,input[type=number]{font:inherit;padding:8px 13px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--fg)}button{cursor:pointer}
-button.p{background:var(--ac);color:#fff;border-color:var(--ac)}button:disabled{opacity:.5}
-.row{display:flex;gap:8px;align-items:center;margin:10px 0;flex-wrap:wrap}
-.f{display:grid;grid-template-columns:150px 1fr auto;gap:8px;align-items:center;margin:5px 0}
-.f input,textarea{width:100%;font:inherit;padding:7px 9px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--fg)}
-.f small{display:block;color:var(--mut);font-size:11px}
-#log,.res{font-size:13px;color:var(--mut);max-height:150px;overflow:auto;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px;margin-top:8px}
-.res{max-height:none}.res a{color:var(--ac);font-weight:600}progress{width:100%}details{margin-top:14px;font-size:13px}
-@media(max-width:560px){.f{grid-template-columns:1fr}}
-</style></head><body>
-<h1>GST Document Extractor</h1>
-<p>Sab kuch aapke device par chalta hai: koi limit nahi, internet ki zaroorat nahi.</p>
-<div class="tabs"><button id="t1" class="on">1. Data nikalo</button><button id="t2">2. Photo / Doc resize</button></div>
-
-<div id="v1">
-<div class="drop" id="drop">PAN, Aadhaar, bill, rent agreement, passbook, Udyam: photo / PDF / ZIP / chat .txt<br><small>Yahan drop karein ya tap karke chunein</small><input id="inp" type="file" multiple hidden accept="image/*,.pdf,.txt,.csv,.zip"></div>
-<div class="row"><button class="p" id="go" disabled>Read documents</button><button id="clr">Clear all</button><span id="cnt" style="color:var(--mut)"></span></div>
-<progress id="pg" value="0" max="1" hidden></progress><div id="log" hidden></div>
-<div id="fields"></div>
-<div class="row"><button id="cpall">Copy all</button></div>
-<details><summary>OCR ne kya padha (galti dhundhne ke liye)</summary><div id="raw"></div></details>
-<p>Har number original document se zaroor match karein. Dhundhli photo se OCR galat padh sakta hai.</p>
+:root{--ink:#1c2430;--mut:#667085;--bg:#f3f5f7;--card:#fff;--line:#d9dee5;--acc:#0b6e5f;--ok:#0b6e5f;--warn:#b25e09;--bad:#b42318}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1000px;margin:0 auto;padding:20px 14px 60px}
+h1{font-size:24px;margin:8px 0 2px}p.s{color:var(--mut);margin:0 0 16px}
+#drop{border:2px dashed var(--acc);border-radius:10px;background:var(--card);padding:28px 16px;text-align:center;cursor:pointer}
+#drop.on{background:#e6f3f0}#drop b{font-size:17px}
+button{font:inherit;background:var(--acc);color:#fff;border:0;border-radius:6px;padding:9px 16px;cursor:pointer}
+button.g{background:#fff;color:var(--ink);border:1px solid var(--line)}button:disabled{opacity:.5}
+button:focus-visible,#drop:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:10px 0 4px}.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:16px}
+h2{font-size:17px;margin:0 0 10px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:760px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top;font-size:14px}
+th{background:#eef1f4}td[contenteditable]{background:#fffdf3;min-width:150px}
+.v{color:var(--ok);font-weight:600}.c{color:var(--warn);font-weight:600}.m{color:var(--bad);font-weight:600}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.note{background:#fff7e6;border:1px solid #f0d28a;border-radius:8px;padding:10px 12px;margin-top:12px;font-size:14px}
+small{color:var(--mut)}#log{font-size:13px;color:var(--mut);max-height:110px;overflow:auto}
+</style></head><body><main>
+<h1>GST Part A Extractor</h1>
+<p class="s">Upload the WhatsApp chat ZIP. The sheet is built in your browser; no file leaves your device.</p>
+<div id="drop" tabindex="0" role="button"><b>Drop the WhatsApp ZIP here or tap to choose</b><br><small>Also accepts chat .txt plus loose photos and PDFs</small>
+<input id="inp" type="file" multiple accept=".zip,.txt,image/*,.pdf" hidden></div>
+<div class="bar"><i id="pb"></i></div><div id="log"></div>
+<div id="out" hidden>
+<section><h2>Chat summary</h2><div id="chat"></div></section>
+<section><h2>Attachments</h2><div class="tw"><table id="att"></table></div></section>
+<section><h2>GST Part A information sheet</h2><div class="tw"><table id="sheet"></table></div>
+<div class="note">Edit any yellow cell to correct it. Review everything before using it on the GST portal. This tool never fills the portal and never handles OTPs or CAPTCHA.</div>
+<div class="row"><label><input type="checkbox" id="ok"> I have reviewed all fields</label>
+<button id="csv" disabled>Download sheet (CSV)</button><button class="g" id="cp">Copy values</button></div></section>
 </div>
-
-<div id="v2" hidden>
-<p>GST portal ke liye photo (aam taur par 100 KB tak) ya documents (1 MB tak) chhote karein. Limit portal ke upload page par ek baar check kar lein.</p>
-<div class="row"><select id="mode"><option value="100">Photo: JPEG, max 100 KB</option><option value="1000">Document: max 1 MB</option></select>
-<select id="fmt"><option value="jpg">Output: JPEG</option><option value="pdf">Output: PDF</option></select>
-<label>Max KB <input id="kb" type="number" value="100" style="width:90px"></label></div>
-<div class="row"><input id="rin" type="file" multiple accept="image/*,.pdf"><button class="p" id="rgo">Resize</button></div>
-<progress id="rpg" value="0" max="1" hidden></progress><div class="res" id="rres" hidden></div>
-</div>
-
-<script src="vendor/tesseract.min.js"></script><script src="vendor/pdf.min.js"></script><script src="vendor/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
-//EX-START
-const SEC=[['Business',[['pan','PAN'],['name','Legal name (PAN ke hisaab se)'],['trade','Trade name'],['constitution','Constitution'],['udyam','Udyam no.'],['gstin','GSTIN (agar hai)']]],
-['Proprietor / Promoter',[['father',"Father's name"],['dob','DOB'],['gender','Gender'],['aadhaar','Aadhaar no.'],['mobile','Mobile'],['email','Email'],['raddress','Residential address'],['rpin','Pincode'],['state','State'],['district','District']]],
-['Principal place of business',[['baddress','Business address'],['bpin','Business pincode'],['possession','Nature of possession'],['owner','Owner / Lessor'],['rent','Monthly rent'],['consumer','Electricity consumer no.']]],
-['Bank account',[['holder','Account holder'],['account','Account no.'],['ifsc','IFSC'],['bank','Bank name'],['branch','Branch']]]];
-const STATES=['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Goa','Gujarat','Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal','Delhi','Jammu and Kashmir','Ladakh','Chandigarh','Puducherry'];
-const BANKS=/(State Bank of India|SBI|HDFC|ICICI|Punjab National Bank|PNB|Axis|Bank of Baroda|Canara|Union Bank|Kotak|IDBI|Indian Bank|Bank of India|Central Bank|Yes Bank|IndusInd|UCO|Indian Overseas|Bank of Maharashtra|Paytm|Fino|AU Small|Federal Bank|RBL)/i;
-const caps=l=>/^[A-Z][A-Z .']{2,40}$/.test(l)&&!/INCOME|TAX|GOVT|GOVERNMENT|INDIA|DEPARTMENT|ACCOUNT|NUMBER|SIGNATURE|FATHER|NAME|BIRTH|CARD|PERMANENT/.test(l);
-function classify(U,fn){if(/\.(txt|csv)$/i.test(fn))return'Chat';if(/UDYAM/.test(U))return'Udyam';if(/INCOME TAX|PERMANENT ACCOUNT/.test(U))return'PAN';
- if(/KWH|ELECTRICITY BILL|MINIMUM CHARGES|METER NUMBER/.test(U)&&!/UIDAI|UNIQUE IDENTIFICATION/.test(U))return'Bill';
- if(/AADHAAR|UIDAI|UNIQUE IDENTIFICATION/.test(U)||(/\b\d{4}\s\d{4}\s\d{4}\b/.test(U)&&/DOB|YEAR OF BIRTH|\bMALE|FEMALE/.test(U)))return'Aadhaar';
- if(/RENT AGREEMENT|LEASE|LESSOR|LESSEE|TENANT|LANDLORD/.test(U))return'Rent';
- if(/IFSC|PASSBOOK|A\/C NO|ACCOUNT NO|SAVINGS|CHEQUE/.test(U)&&!/KWH|UNITS/.test(U))return'Bank';
- if(/ELECTRIC|CONSUMER|KWH|UNITS|METER|BSES|DISCOM|POWER|WATER|GAS|BILL/.test(U))return'Bill';return'Other'}
-function chatMsgs(T){const out=[];for(const l of T.split(/\r?\n/)){const m=l.match(/^\[?\d{1,2}[\/.]\d{1,2}[\/.]\d{2,4},?\s+\d{1,2}[:.]\d{2}(?::\d{2})?\s?(?:[ap]m)?\]?\s*[-–]?\s*([^:]{1,60}):\s?(.*)$/i);if(m)out.push(m[2]);else if(out.length&&!/^\d{1,2}[\/.]\d{1,2}[\/.]\d{2,4},/.test(l))out[out.length-1]+='\n'+l}
- return out.filter(t=>t.trim()&&!/file attached|message was deleted|omitted|Documents required|Please choose the service/i.test(t))}
-function extractText(T,fn){
- if(/\.(txt|csv)$/i.test(fn)&&/\d{1,2}[\/.]\d{1,2}[\/.]\d{2,4},?\s+\d{1,2}[:.]\d{2}/.test(T))T=chatMsgs(T).join('\n');
- const U=T.toUpperCase(),lines=T.split(/\n/).map(s=>s.replace(/[|_]+/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean),type=classify(U,fn),o=[];
- const P=(k,v,f)=>{if(v&&String(v).trim())o.push([k,String(v).trim().replace(/\s+/g,' '),!!f])},M=(r,i=1)=>(T.match(r)||[])[i];
- const after=i=>i<0?[]:lines.slice(i+1);
- const aad=[...T.matchAll(/(?<!\d)(?<!\d\s)(\d{4})\s?(\d{4})\s?(\d{4})(?!\s?\d)/g)].find(m=>!/^[01]/.test(m[1]));
- const T2=aad?T.replace(aad[0],' '):T,dob=M(/\b\d{2}[\/-]\d{2}[\/-]\d{4}\b/,0);
- P('pan',(U.match(/\b[A-Z]{5}\d{4}[A-Z]\b/)||[])[0]);
- P('gstin',(U.match(/\b\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]\b/)||[])[0]);
- if(type!=='Bill'){P('email',M(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/,0));P('mobile',(T2.match(/(?<!\d)(?:\+?91[\s-]?)?([6-9]\d{4}[\s-]?\d{5})(?!\d)/)||[])[1]?.replace(/\D/g,''))}
- if(type==='PAN'){const ni=lines.findIndex(l=>/^name\b/i.test(l)),fi=lines.findIndex(l=>/father/i.test(l));let nm=after(ni).find(caps),fa=after(fi).find(caps);
-  if(ni<0||fi<0){const c=lines.filter(caps);nm=nm||c[0];fa=fa||c[1]}P('name',nm,1);P('father',fa,1);P('dob',dob,1)}
- if(type==='Aadhaar'){{const mk=M(/X{4}\s?X{4}\s?(\d{4})/i);P('aadhaar',aad?aad.slice(1).join(' '):mk&&'XXXX XXXX '+mk)}P('dob',dob);
-  const g=(U.match(/\b(MALE|FEMALE|TRANSGENDER)\b/)||[])[1];if(g)P('gender',g[0]+g.slice(1).toLowerCase());
-  const di=lines.findIndex(l=>/DOB|DATE OF BIRTH|YEAR OF BIRTH/i.test(l));
-  for(let i=di-1;di>0&&i>=0&&i>di-4;i--){if(/^[A-Za-z .]{4,40}$/.test(lines[i])&&!/government|india|unique/i.test(lines[i])){P('name',lines[i]);break}}
-  const ad=M(/(?:address)\s*[:\-]?\s*([\s\S]{10,250}?\b[1-9]\d{5}\b)/i)||M(/((?:S\/O|D\/O|W\/O|C\/O)[\s\S]{5,300}?PIN\s*Code[.:\-\s]*[1-9]\d{5})/i);if(ad){const a=ad.replace(/\n/g,', ');P('raddress',a);P('rpin',(a.match(/\b[1-9]\d{5}\b/)||[])[0])}
-  const so=M(/(?:S\/O|D\/O|W\/O|C\/O)\s*[.:\-]*\s*([A-Za-z][A-Za-z .]{2,39})/i);if(so)P('father',so.replace(/\s+(house|h\.?no|flat|room|village|vill).*/i,''));
-  P('state',STATES.find(s=>new RegExp(s,'i').test(T)));P('district',M(/(?<!sub[\s-]*)dist(?:rict)?[.:\-\s]+([A-Za-z]{3,25})/i))}
- if(type==='Udyam'){P('udyam',(U.match(/UDYAM[-\s]?[A-Z]{2}[-\s]?\d{2}[-\s]?\d{7}/)||[])[0]?.replace(/\s+/g,'-'));P('trade',M(/name of (?:the )?(?:enterprise|unit)\s*[:\-]?\s*([^\n]+)/i))}
- if(type==='Bank'){P('ifsc',(U.match(/\b[A-Z]{4}0[A-Z0-9]{6}\b/)||[])[0]);
-  P('account',M(/(?:a\/?c|account)\s*(?:no|number|#)?\.?\s*[:\-]?\s*(\d{9,18})/i)||M(/(?<!\d)\d{11,16}(?!\d)/,0));P('bank',M(BANKS));
-  P('holder',M(/(?:customer name|account holder|a\/c holder|name)\s*[:\-]\s*([A-Za-z .]{4,40})/i));P('branch',M(/branch\s*(?:name)?\s*[:\-]\s*([A-Za-z0-9 ,.-]{3,40})/i))}
- if(type==='Bill'){
-  P('consumer',(M(/account\s*no\.?\s*[:\-]?\s*(\d[\d-]{7,14}\d)/i)||M(/A\/C\s*:\s*(\d{8,12})/)||M(/\b(?:consumer|ca|k\.?\s?no)\s*(?:no|number|id)?\.?\s*[:\-]?\s*(\d[\d-]{7,14}\d)/i)||'').replace(/-/g,''));
-  P('owner',M(/\bName\s*:\s*([A-Za-z][A-Za-z .]{2,40}?)(?:\s{2,}|\s+(?:खंड|Division)|\n|$)/i));
-  let a=null;const ai=lines.findIndex(l=>/address\s*:/i.test(l));
-  if(ai>=0){a=lines[ai].replace(/^.*address\s*:\s*/i,'');for(let k=ai+1;k<lines.length&&k<ai+4&&!/[:\/]/.test(lines[k]);k++)a+=', '+lines[k];a=a.replace(/[\s,]*\bIND\b\s*$/,'')}
-  if(!a){a=M(/address\s*[:\-]?\s*([\s\S]{10,200}?\b[1-9]\d{5}\b)/i);if(a)a=a.replace(/\n/g,', ');else{const pi=lines.findIndex(l=>/\b[1-9]\d{5}\b/.test(l));if(pi>=0)a=lines.slice(Math.max(0,pi-2),pi+1).join(', ')}}
-  if(a){P('baddress',a);P('bpin',(a.match(/\b[1-9]\d{5}\b/)||[])[0])}}
- if(type==='Rent'){P('possession','Rented');P('owner',M(/(?:lessor|landlord|owner)[^\n]{0,30}?(?:Mr\.?|Shri|Smt\.?|Mrs\.?|Sh\.?)\s*([A-Za-z .]{3,40}?)(?=\s+(?:monthly|rent|resident|r\/o|s\/o|d\/o|w\/o|son|aged|hereinafter|having|and|who)\b|[,(\n]|$)/i),1);P('rent',M(/rent[^\d\n]{0,50}(?:Rs\.?|₹|INR)?\s*([\d,]{3,9})/i));
-  const a=M(/(?:situated at|premises at|property (?:address)?)\s*[:\-]?\s*([\s\S]{10,200}?\b[1-9]\d{5}\b)/i);if(a){P('baddress',a.replace(/\n/g,', '));P('bpin',(a.match(/\b[1-9]\d{5}\b/)||[])[0])}}
- if(type==='Chat'){P('aadhaar',aad&&aad.slice(1).join(' '));P('ifsc',(U.match(/\b[A-Z]{4}0[A-Z0-9]{6}\b/)||[])[0]);
-  P('trade',M(/business\s*name[ \t:\-]*(.{3,150}?)(?:।|\s+(?:ये|इसे|yeh|ye)\s|\n|$)/i));
-  let a=M(/(?:add(?:ress)?|पता)\b[ \t:_\-]*(.+?\b[1-9]\d{5}\b)/i);
-  if(a){a=a.replace(/\s*pin\s*code\s*[:\-]?\s*/i,' PIN ');P('raddress',a);P('rpin',(a.match(/\b[1-9]\d{5}\b/)||[])[0]);P('state',STATES.find(x=>new RegExp(x,'i').test(a)));P('district',M(/district\s*[:\-]?\s*([A-Za-z]+)/i))}}
- return{type,out:o}}
-const CONST={P:'Proprietorship',C:'Company',F:'Partnership Firm',H:'HUF',A:'AOP',B:'BOI',T:'Trust',L:'Local Authority',J:'Artificial Juridical Person',G:'Government'};
-//EX-END
-const $=id=>document.getElementById(id);let files=[],data={},worker=null,raws=[];
-$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);function tab(n){$('v1').hidden=n!=1;$('v2').hidden=n!=2;$('t1').className=n==1?'on':'';$('t2').className=n==2?'on':''}
-pdfjsLib.GlobalWorkerOptions.workerSrc='vendor/pdf.worker.min.js';
-function finalize(){const p=data.pan?.v;if(p&&!data.constitution)data.constitution={v:CONST[p[3]]||'',s:'PAN ka 4th letter'};
- if(p&&p[3]==='P'&&!data.trade&&data.name)data.trade={v:data.name.v,s:'naam jaisa (edit karein)'}}
-function render(){finalize();const h=$('fields');h.innerHTML='';SEC.forEach(([t,fs])=>{const s=document.createElement('h2');s.textContent=t;h.append(s);
- fs.forEach(([k,l])=>{const d=document.createElement('div');d.className='f';d.innerHTML=`<label>${l}<small>${data[k]?.s||''}</small></label><input><button>Copy</button>`;
- const i=d.querySelector('input');i.value=data[k]?.v||'';i.oninput=()=>data[k]={v:i.value,s:'edited',f:1};d.querySelector('button').onclick=()=>navigator.clipboard.writeText(i.value);h.append(d)})});
- $('raw').innerHTML='';raws.forEach(r=>{const d=document.createElement('div');d.innerHTML=`<b>${r.name} (${r.type})</b><textarea rows=6 readonly></textarea>`;d.querySelector('textarea').value=r.text;$('raw').append(d)})}
-function log(m){$('log').hidden=false;$('log').innerHTML+=m+'<br>';$('log').scrollTop=1e9}
-function prep(src){const w=src.width,h=src.height,sc=Math.min(3,Math.max(.5,2400/Math.max(w,h))),c=document.createElement('canvas');c.width=Math.round(w*sc);c.height=Math.round(h*sc);
- const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(src,0,0,c.width,c.height);
- const d=x.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4){let g=.3*p[i]+.59*p[i+1]+.11*p[i+2];g=Math.max(0,Math.min(255,(g-115)*1.35+115));p[i]=p[i+1]=p[i+2]=g}x.putImageData(d,0,0);return c}
-function adaptive(src){const c=prep(src),x=c.getContext('2d',{willReadFrequently:true}),w=c.width,h=c.height,d=x.getImageData(0,0,w,h),p=d.data,I=new Float64Array((w+1)*(h+1)),W=w+1;
- for(let y=0;y<h;y++){let r=0;for(let i=0;i<w;i++){r+=p[(y*w+i)*4];I[(y+1)*W+i+1]=I[y*W+i+1]+r}}
- const R=Math.max(8,Math.round(w/40));
- for(let y=0;y<h;y++)for(let i=0;i<w;i++){const x0=Math.max(0,i-R),x1=Math.min(w,i+R+1),y0=Math.max(0,y-R),y1=Math.min(h,y+R+1),n=(x1-x0)*(y1-y0),sm=I[y1*W+x1]-I[y0*W+x1]-I[y1*W+x0]+I[y0*W+x0],o=(y*w+i)*4,v=p[o]<sm/n-12?0:255;p[o]=p[o+1]=p[o+2]=v}
- x.putImageData(d,0,0);return c}
-const need=r=>r.type==='PAN'?!r.out.some(o=>o[0]==='pan')||!r.out.some(o=>o[0]==='name'):r.type==='Aadhaar'?!r.out.some(o=>o[0]==='dob')||!r.out.some(o=>o[0]==='name'):r.type==='Other';
-async function ocr(c,psm){if(!worker){log('OCR engine load ho raha hai...');worker=await Tesseract.createWorker('eng',1,{workerPath:'vendor/worker.min.js',corePath:'vendor/',langPath:'vendor/',gzip:true})}
- await worker.setParameters({tessedit_pageseg_mode:psm||'3',preserve_interword_spaces:'1'});return(await worker.recognize(c)).data.text}
-async function readPdf(buf){const pdf=await pdfjsLib.getDocument({data:buf}).promise;let all='';
- for(let p=1;p<=Math.min(pdf.numPages,15);p++){const pg=await pdf.getPage(p);let t=(await pg.getTextContent()).items.map(i=>i.str+(i.hasEOL?'\n':' ')).join('');
-  if(t.replace(/\s/g,'').length<40){const vp=pg.getViewport({scale:2.2}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;t=await ocr(prep(c))}all+=t+'\n'}return all}
-function merge(name,text){const r=extractText(text,name);raws.push({name,type:r.type,text});
- r.out.forEach(([k,v,f])=>{const c=data[k],nz=x=>x.replace(/\W/g,'').toLowerCase();
-  if(c&&!/XXXX/.test(c.v)&&!/XXXX/.test(v)&&['mobile','email','pan','aadhaar','rpin','bpin','dob','ifsc','account'].includes(k)&&nz(c.v)!==nz(v))log(`⚠ ${k} alag mila: ${c.v} (${c.s}) aur ${v} (${r.type}). Original se check karein.`);
-  if(!c||(f&&!c.f)||(/XXXX/.test(c.v)&&!/XXXX/.test(v)))data[k]={v,s:r.type+' se',f}})}
-async function handle(name,blob){const n=name.toLowerCase();
- if(/\.zip$/.test(n)){const z=await JSZip.loadAsync(blob);for(const e of Object.values(z.files))if(!e.dir&&!/__MACOSX|\/\./.test(e.name))await handle(e.name,await e.async('blob'));return}
- if(/\.(txt|csv)$/.test(n)){log('Padh raha hoon: '+name);return merge(name,await blob.text())}
- if(/\.pdf$/.test(n)){log('Padh raha hoon: '+name);return merge(name,await readPdf(await blob.arrayBuffer()))}
- if(/\.(jpe?g|png|webp|bmp)$/.test(n)||blob.type?.startsWith('image/')){log('Padh raha hoon: '+name);const bm=await createImageBitmap(blob,{imageOrientation:'from-image'});
-  const r=bm.width/bm.height,card=r>1.3&&r<1.95;let t=await ocr(prep(bm),card?'6':'3'),r2=extractText(t,name);
-  if(need(r2)){log('Kam text mila, dusre tareeke se dobara padh raha hoon...');t+='\n'+await ocr(adaptive(bm),'11');r2=extractText(t,name);if(need(r2))t+='\n'+await ocr(adaptive(bm),'6')}
-  merge(name,t)}}
-const upd=()=>{$('cnt').textContent=files.length+' file(s)';$('go').disabled=!files.length},add=l=>{files.push(...l);upd()};
-$('drop').onclick=()=>$('inp').click();$('inp').onchange=e=>{add([...e.target.files]);e.target.value=''};
-$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('on')};$('drop').ondragleave=()=>$('drop').classList.remove('on');
-$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('on');add([...e.dataTransfer.files])};
-$('clr').onclick=()=>{files=[];data={};raws=[];$('log').innerHTML='';$('log').hidden=true;upd();render()};
-$('go').onclick=async()=>{$('go').disabled=true;$('pg').hidden=false;let i=0;
- for(const f of files){try{await handle(f.name,f)}catch(e){log('Error '+f.name+': '+e.message)}$('pg').value=++i/files.length;render()}
- log('Ho gaya. Fields check karke copy karein.');files=[];upd()};
-$('cpall').onclick=()=>navigator.clipboard.writeText(SEC.map(([t,fs])=>t+'\n'+fs.map(([k,l])=>l+': '+(data[k]?.v||'')).join('\n')).join('\n\n'));
+const $=s=>document.querySelector(s),FIXED_EMAIL="caluckybansal1997@gmail.com";
+const STATES=["Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Goa","Gujarat","Haryana","Himachal Pradesh","Jharkhand","Karnataka","Kerala","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal","Delhi","Jammu and Kashmir","Chandigarh","Puducherry","Ladakh"];
+const PROV=["BSES Rajdhani","BSES Yamuna","TPDDL","Tata Power","NDMC","UPPCL","DHBVN","UHBVN","MSEDCL","BESCOM","TNEB","TANGEDCO","PSPCL","JVVNL","AVVNL","JdVVNL","PVVNL","MVVNL","PuVVNL","DVVNL","KVVNL","Adani Electricity","Torrent Power","WBSEDCL","CESC","APSPDCL","TSSPDCL","GUVNL","UGVCL","DGVCL","MGVCL","PGVCL"];
+const log=t=>{$("#log").textContent=t},prog=p=>{$("#pb").style.width=p+"%"};
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let media=[],chatText="";
+const drop=$("#drop"),inp=$("#inp");
+drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();inp.click()}};
+drop.ondragover=e=>{e.preventDefault();drop.classList.add("on")};drop.ondragleave=()=>drop.classList.remove("on");
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove("on");run([...e.dataTransfer.files])};
+inp.onchange=()=>run([...inp.files]);
 
-/* ---- Resizer ---- */
-$('mode').onchange=()=>{$('kb').value=$('mode').value;$('fmt').value=$('mode').value==='100'?'jpg':'pdf'};
-const jpg=(c,q)=>new Promise(r=>c.toBlob(r,'image/jpeg',q));
-function scaled(c,s){if(s===1)return c;const d=document.createElement('canvas');d.width=Math.round(c.width*s);d.height=Math.round(c.height*s);const x=d.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,d.width,d.height);x.drawImage(c,0,0,d.width,d.height);return d}
-async function fit(cs,limit){let last=null;for(const sc of[1,.8,.65,.5,.4,.3,.22]){const s2=cs.map(c=>scaled(c,sc));let lo=.3,hi=.92,best=null;
- for(let i=0;i<6;i++){const q=(lo+hi)/2,bl=await Promise.all(s2.map(c=>jpg(c,q))),sz=bl.reduce((a,b)=>a+b.size,0)+700*bl.length;last={bl,c:s2};if(sz<=limit){best={bl,c:s2};lo=q}else hi=q}if(best)return best}return last}
-async function loadCanvases(f){if(/\.pdf$/i.test(f.name)){const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,out=[];
- for(let p=1;p<=Math.min(pdf.numPages,10);p++){const pg=await pdf.getPage(p),vp=pg.getViewport({scale:1.8}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;out.push(c)}return out}
- const bm=await createImageBitmap(f,{imageOrientation:'from-image'}),c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0);return[c]}
-async function makePDF(bl,cs){const parts=[],offs=[],enc=new TextEncoder();let len=0;const add=b=>{if(typeof b==='string')b=enc.encode(b);parts.push(b);len+=b.length},n=bl.length;
- add('%PDF-1.4\n');offs[1]=len;add('1 0 obj\n<</Type/Catalog/Pages 2 0 R>>\nendobj\n');offs[2]=len;add(`2 0 obj\n<</Type/Pages/Kids[${bl.map((_,i)=>(5+3*i)+' 0 R').join(' ')}]/Count ${n}>>\nendobj\n`);
- for(let i=0;i<n;i++){const d=new Uint8Array(await bl[i].arrayBuffer()),w=cs[i].width,h=cs[i].height,pw=595,ph=Math.round(595*h/w),a=3+3*i,ct=`q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;
-  offs[a]=len;add(`${a} 0 obj\n<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${d.length}>>\nstream\n`);add(d);add('\nendstream\nendobj\n');
-  offs[a+1]=len;add(`${a+1} 0 obj\n<</Length ${ct.length}>>\nstream\n${ct}\nendstream\nendobj\n`);
-  offs[a+2]=len;add(`${a+2} 0 obj\n<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${pw} ${ph}]/Resources<</XObject<</Im0 ${a} 0 R>>>>/Contents ${a+1} 0 R>>\nendobj\n`)}
- const N=3+3*n,xs=len;add(`xref\n0 ${N}\n0000000000 65535 f \n`+offs.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${N}/Root 1 0 R>>\nstartxref\n${xs}\n%%EOF`);return new Blob(parts,{type:'application/pdf'})}
-$('rgo').onclick=async()=>{const fl=[...$('rin').files];if(!fl.length)return;$('rgo').disabled=true;$('rpg').hidden=false;$('rres').hidden=false;$('rres').innerHTML='';
- const limit=($('kb').value||100)*1000;let i=0;
- for(const f of fl){try{const cs=await loadCanvases(f),r=await fit(cs,limit),base=f.name.replace(/\.[^.]+$/,'');let out,ext;
-  if($('fmt').value==='pdf'||cs.length>1){out=await makePDF(r.bl,r.c);ext='pdf'}else{out=r.bl[0];ext='jpg'}
-  const u=URL.createObjectURL(out),kb=(out.size/1000).toFixed(0),ok=out.size<=limit;
-  $('rres').innerHTML+=`${f.name} (${(f.size/1000).toFixed(0)} KB) &rarr; <a href="${u}" download="${base}-resized.${ext}">Download ${base}-resized.${ext}</a> ${kb} KB ${ok?'✓':'(limit se zyada, kam KB ya JPEG try karein)'}<br>`}
-  catch(e){$('rres').innerHTML+=`Error ${f.name}: ${e.message}<br>`}$('rpg').value=++i/fl.length}$('rgo').disabled=false};
-render();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+async function run(list){
+  try{
+    media=[];chatText="";$("#out").hidden=true;prog(2);log("Reading files…");
+    for(const f of list)await ingest(f.name,f);
+    if(!chatText&&!media.length){log("No chat or media found in these files.");return}
+    const chat=parseChat(chatText,media);
+    const docs=[];
+    for(let i=0;i<media.length;i++){
+      const m=media[i];log(`Reading ${i+1}/${media.length}: ${m.name}`);prog(5+90*i/media.length);
+      docs.push(...await readDoc(m,chat));
+    }
+    prog(100);log("Done. Review the sheet below.");
+    render(chat,docs);
+  }catch(e){log("Error: "+e.message+". Check the file and try again.")}
+}
+async function sniff(blob){
+  const b=new Uint8Array(await blob.slice(0,12).arrayBuffer()),s=String.fromCharCode(...b);
+  if(s.startsWith("PK"))return"zip";if(s.startsWith("%PDF"))return"pdf";
+  if(b[0]===255&&b[1]===216)return"img";if(b[0]===137&&s.slice(1,4)==="PNG")return"img";
+  if(s.startsWith("RIFF")&&s.slice(8,12)==="WEBP")return"img";if(s.startsWith("BM"))return"img";
+  if(s.slice(4,8)==="ftyp")return"heic";return"";
+}
+async function ingest(name,blob,depth=0){
+  if(/__MACOSX|\.DS_Store/.test(name))return;
+  const k=await sniff(blob);
+  if(k==="zip"&&!/\.(docx|xlsx|pptx)$/i.test(name)&&depth<4){
+    const z=await JSZip.loadAsync(blob);
+    for(const [p,e] of Object.entries(z.files)){if(!e.dir)await ingest(p.split("/").pop(),await e.async("blob"),depth+1)}
+    return;
+  }
+  if(/\.txt$/i.test(name)){const t=await blob.text();if(t.length>chatText.length)chatText=t;return}
+  if(k==="pdf"||k==="img"||k==="heic")media.push({name,blob,kind:k});
+  else if(!/\.(opus|mp3|mp4|m4a|vcf|3gp|aac)$/i.test(name))media.push({name,blob,other:true});
+}
+function parseChat(t,media){
+  const re=/^\[?(\d{1,2}[\/.]\d{1,2}[\/.]\d{2,4}),?\s+(\d{1,2}:\d{2}(?::\d{2})?(?:\s?[APap][Mm])?)\]?\s*-?\s*([^:]+?):\s(.*)$/;
+  const msgs=[];
+  for(const ln of t.replace(/[\u200e\u200f\u202f]/g," ").split(/\r?\n/)){
+    const m=ln.match(re);
+    if(m)msgs.push({date:m[1],time:m[2],from:m[3].trim(),text:m[4]});
+    else if(msgs.length&&ln.trim())msgs[msgs.length-1].text+="\n"+ln;
+  }
+  const senders={},att={};
+  msgs.forEach(m=>{
+    senders[m.from]=senders[m.from]||{n:0,a:0};senders[m.from].n++;
+    media.forEach(f=>{if(m.text.includes(f.name)){att[f.name]=m;senders[m.from].a++}});
+  });
+  const top=Object.entries(senders).sort((a,b)=>b[1].a-a[1].a)[0];
+  const client=top&&top[1].a?top[0]:null;
+  const cm=msgs.filter(m=>m.from===client).map(m=>m.text).join("\n");
+  const phones=[...new Set((cm.match(/(?:\+?91[\s-]?)?[6-9]\d{9}\b/g)||[]).map(x=>x.replace(/\D/g,"").slice(-10)))];
+  const emails=[...new Set((cm.match(/[\w.+-]+@[\w-]+\.[\w.]+/g)||[]))].filter(e=>e.toLowerCase()!==FIXED_EMAIL);
+  const g=r=>{const m=cm.match(r);return m?m[1].trim():""};
+  return{msgs,senders,att,client,phones,emails,
+    biz:g(/(?:business|firm|shop|company|trade)\s*name\s*[:\-–]\s*(.+)/i),
+    addr:g(/(?:business\s*)?address\s*[:\-–]\s*([\s\S]+?)(?:\n\n|$)/i),
+    cname:g(/(?:my\s*name|name)\s*(?:is|[:\-–])\s*([A-Za-z .]{3,40})/i)};
+}
+let pdfReady;
+async function pdfSetup(){
+  if(pdfReady)return;
+  const code=await(await fetch("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js")).text();
+  pdfjsLib.GlobalWorkerOptions.workerPort=new Worker(URL.createObjectURL(new Blob([code],{type:"text/javascript"})));
+  pdfReady=true;
+}
+let worker;
+async function getWorker(){
+  if(worker)return worker;
+  const J="https://cdn.jsdelivr.net/npm/",opts=[{},{workerBlobURL:false,workerPath:J+"tesseract.js@5.1.1/dist/worker.min.js",corePath:J+"tesseract.js-core@5.1.0"}];
+  let last;
+  for(const o of opts){
+    for(const lang of ["eng+hin","eng"]){
+      try{worker=await Tesseract.createWorker(lang,1,o);return worker}catch(e){last=e}
+    }
+  }
+  throw new Error("OCR_BLOCKED:"+(last&&last.message||""));
+}
+async function prep(src){
+  const bm=src instanceof Blob?await createImageBitmap(src):src;
+  const sc=Math.min(3,2400/Math.max(bm.width,bm.height)),cv=document.createElement("canvas");
+  cv.width=Math.round(bm.width*sc);cv.height=Math.round(bm.height*sc);
+  const x=cv.getContext("2d",{willReadFrequently:true});x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);x.drawImage(bm,0,0,cv.width,cv.height);
+  const im=x.getImageData(0,0,cv.width,cv.height),d=im.data;
+  for(let i=0;i<d.length;i+=4){let g=.299*d[i]+.587*d[i+1]+.114*d[i+2];g=(g-128)*1.35+128;g=g<0?0:g>255?255:g;d[i]=d[i+1]=d[i+2]=g}
+  x.putImageData(im,0,0);return cv;
+}
+function bw(cv){
+  const x=cv.getContext("2d",{willReadFrequently:true}),im=x.getImageData(0,0,cv.width,cv.height),d=im.data,h=new Array(256).fill(0);
+  for(let i=0;i<d.length;i+=4)h[d[i]|0]++;
+  const N=d.length/4;let sum=0;for(let i=0;i<256;i++)sum+=i*h[i];
+  let wB=0,sB=0,mx=0,th=128;
+  for(let i=0;i<256;i++){wB+=h[i];if(!wB)continue;const wF=N-wB;if(!wF)break;sB+=i*h[i];const mB=sB/wB,mF=(sum-sB)/wF,v=wB*wF*(mB-mF)*(mB-mF);if(v>mx){mx=v;th=i}}
+  for(let i=0;i<d.length;i+=4){const v=d[i]>th?255:0;d[i]=d[i+1]=d[i+2]=v}
+  x.putImageData(im,0,0);return cv;
+}
+async function ocr(src){
+  const w=await getWorker(),g=await prep(src);
+  let r=await w.recognize(g),t=r.data.text,c=r.data.confidence;
+  const tryIt=async f=>{try{const r2=await w.recognize(await f());if(r2.data.confidence>c){t=r2.data.text;c=r2.data.confidence}}catch{}};
+  if(c<85)await tryIt(()=>bw(document.createElement("canvas").constructor&&(()=>{const k=document.createElement("canvas");k.width=g.width;k.height=g.height;k.getContext("2d").drawImage(g,0,0);return k})()));
+  if(c<75&&src instanceof Blob)await tryIt(async()=>src);
+  return{t,c:Math.round(c)};
+}
+async function readDoc(m,chat){
+  const base={base:m.name,chat:chat.att[m.name]};
+  const mk=(name,t,c)=>{const d={...base,name,text:t,conf:c,type:classify(t,m.name)};if(d.type==="Photograph"&&t.trim().length>25)d.type="Other Documents";return d};
+  if(m.other)return[{...base,name:m.name,text:"",conf:0,other:true,type:"Other Documents"}];
+  try{
+    if(m.kind==="pdf"){
+      await pdfSetup();
+      const pdf=await pdfjsLib.getDocument({data:await m.blob.arrayBuffer()}).promise,n=Math.min(pdf.numPages,6),out=[];
+      for(let p=1;p<=n;p++){
+        const pg=await pdf.getPage(p),tc=await pg.getTextContent();
+        let t=tc.items.map(i=>i.str+(i.hasEOL?"\n":" ")).join(""),c=92;
+        if(t.trim().length<40){
+          const vp=pg.getViewport({scale:2.5}),cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;
+          await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;
+          const r=await ocr(cv);t=r.t;c=r.c;
+        }
+        out.push(mk(n>1?`${m.name} (page ${p})`:m.name,t,c));
+      }
+      return out;
+    }
+    if(m.kind==="heic")throw new Error("HEIC");
+    const r=await ocr(m.blob);return[mk(m.name,r.t,r.c)];
+  }catch(e){return[{...base,name:m.name,text:"",conf:0,type:"Other Documents",err:e.message==="HEIC"?"HEIC photo: convert to JPG and upload again":/OCR_BLOCKED|Worker/.test(e.message)?"OCR cannot start in this preview. Open the file on your Vercel site (or save index.html and open it in Chrome).":e.message}]}
+}
+function classify(t,name){
+  const s=t.toLowerCase();
+  if(/income\s*tax\s*department|permanent\s*account\s*number/.test(s)||(/\b[a-z]{5}\d{4}[a-z]\b/.test(s)&&/father|signature|date of birth/.test(s)))return"PAN Card";
+  if(/aadhaar|आधार|uidai|\b\d{4}\s\d{4}\s\d{4}\b/.test(s))return"Aadhaar Card";
+  if(/electricity|kwh|discom|consumer\s*(no|number)|meter|bses|tpddl|energy charges|bijli/.test(s))return"Electricity Bill";
+  if(/rent agreement|lessor|lessee|tenant|landlord/.test(s))return"Rent Agreement";
+  if(/property tax|house tax|mcd|municipal/.test(s))return"Property Tax Receipt";
+  if(/account statement|ifsc|closing balance|withdrawal/.test(s))return"Bank Statement";
+  if(/passport|republic of india.*nationality/.test(s))return"Passport";
+  if(t.trim().length<25&&/\.(jpe?g|png|webp)$/i.test(name))return"Photograph";
+  return"Other Documents";
+}
+function extract(docs,chat){
+  const R={},by=t=>docs.filter(d=>d.type===t).sort((a,b)=>b.conf-a.conf)[0];
+  const pan=by("PAN Card");
+  if(pan){
+    const txt=pan.text.toUpperCase().replace(/\s+/g," ");
+    const L={0:"O",1:"I",5:"S",8:"B",2:"Z"},D={O:"0",I:"1",S:"5",B:"8",Z:"2",L:"1"};
+    let pv="";
+    for(const m of pan.text.toUpperCase().replace(/[^A-Z0-9\n ]/g,"").matchAll(/[A-Z0-9]{5}\s?[A-Z0-9]{4}\s?[A-Z0-9]/g)){
+      const q=m[0].replace(/\s/g,"").split("").map((ch,i)=>i<5||i===9?(L[ch]||ch):(D[ch]||ch)).join("");
+      if(/^[A-Z]{5}\d{4}[A-Z]$/.test(q)){pv=q;break}
+    }
+    R.pan={v:pv,f:pan.name,c:pan.conf};
+    const lines=pan.text.split(/\n/).map(x=>x.trim()).filter(Boolean);
+    let nm="";
+    for(let i=0;i<lines.length;i++){
+      if(/^name\b/i.test(lines[i])&&!/father/i.test(lines[i])){nm=(lines[i+1]||"").replace(/[^A-Za-z .]/g,"").trim();break}
+    }
+    if(!nm){const k=lines.findIndex(l=>/father/i.test(l));if(k>0)nm=lines.slice(0,k).reverse().map(l=>l.replace(/[^A-Za-z .]/g,"").trim()).find(l=>/^[A-Za-z]+( [A-Za-z]+)+$/.test(l)&&!/india|income|tax|govt|department|account|number|card/i.test(l))||""}
+    R.pname={v:nm.toUpperCase(),f:pan.name,c:pan.conf};
+  }
+  const b=by("Electricity Bill");
+  if(b){
+    const t=b.text,f=b.name,c=b.conf,g=(r,i=1)=>{const m=t.match(r);return m?m[i].trim():""};
+    R.bname={v:g(/(?:consumer|customer|account holder)?\s*name\s*[:\-–]?\s*([A-Za-z .]{3,50})/i),f,c};
+    const pin=g(/\b([1-9]\d{5})\b/);R.pin={v:pin,f,c};
+    const ad=t.match(/address\s*[:\-–]?\s*([\s\S]{10,200}?)(?:\n\s*\n|\b[1-9]\d{5}\b)/i);
+    R.addr={v:ad?(ad[1].replace(/\s*\n\s*/g,", ")+(pin?" - "+pin:"")).trim():"",f,c};
+    R.state={v:STATES.find(s=>new RegExp("\\b"+s+"\\b","i").test(t))||"",f,c};
+    R.dist={v:g(/dist(?:rict|t)?\.?\s*[:\-–]?\s*([A-Za-z ]{3,30})/i),f,c};
+    R.prov={v:PROV.find(p=>t.toLowerCase().includes(p.toLowerCase()))||"",f,c};
+    R.billno={v:g(/(?:bill|invoice)\s*(?:no|number)\.?\s*[:\-–]?\s*([A-Z0-9\/-]{5,})/i),f,c};
+  }
+  return R;
+}
+function sim(a,b){
+  const w=s=>s.toUpperCase().replace(/[^A-Z ]/g,"").split(/\s+/).filter(Boolean);
+  const x=w(a),y=w(b);if(!x.length||!y.length)return 0;
+  return x.filter(i=>y.includes(i)).length/Math.max(x.length,y.length);
+}
+function render(chat,docs){
+  const R=extract(docs,chat);
+  const s=Object.entries(chat.senders).map(([n,v])=>`${esc(n)} (${v.n} msgs, ${v.a} files)`).join("<br>");
+  $("#chat").innerHTML=`<b>Participants</b><br>${s||"No chat messages parsed"}<br><br><b>Likely client:</b> ${esc(chat.client||"Not clear")} <small>(sent the most files – confirm)</small>`;
+  $("#att").innerHTML="<tr><th>File</th><th>Type</th><th>Sent</th><th>Message</th><th>Read quality</th></tr>"+docs.map(d=>{
+    const q=d.other?"Not a document":d.err?esc(d.err):d.conf>=85?"Good":d.conf>=65?"Fair":(d.type==="Photograph"?"Photo":"Poor – re-upload");
+    const cls=/^(Good|Photo)/.test(q)?"v":/^Fair/.test(q)?"c":"m";
+    return`<tr><td>${esc(d.name)}</td><td>${d.type}</td><td>${d.chat?esc(d.chat.date+" "+d.chat.time+" · "+d.chat.from):"–"}</td><td>${d.chat?esc(d.chat.text.replace(d.name,"").replace(/\(file attached\)/i,"").trim().slice(0,70)):""}</td><td class="${cls}">${q}</td></tr>`}).join("");
+  const P=R.pan||{},N=R.pname||{},B=R.bname||{};
+  const conf=c=>c>=85?"High":c>=65?"Medium":c>0?"Low":"–";
+  const rows=[];
+  const add=(field,v,src,st,miss,cf)=>rows.push({field,v:v||"",src:src||"–",st,miss:v?"":(miss||"Not found – needed"),cf:v?cf:"–"});
+  add("Registration Type","Taxpayer","Fixed","Verified","","High");
+  add("Email",FIXED_EMAIL,"Fixed","Verified","","High");
+  const panOk=/^[A-Z]{5}\d{4}[A-Z]$/.test(P.v||"");
+  add("PAN Number",P.v,P.f,!P.v?"Missing":panOk?(P.v[3]==="P"?"Verified":"Check: 4th letter is "+P.v[3]+" (not an individual PAN)"):"Check: not a valid 10-character PAN",pan(P),conf(P.c));
+  add("Legal Name (PAN)",N.v,N.f,N.v?"Check against PAN card image":"Missing","",conf(N.c));
+  const sm=sim(N.v||"",B.v||"");
+  add("Consumer Name (Bill)",B.v,B.f,!B.v?"Missing":!N.v?"Check":sm>=.6?"Verified: matches PAN name":"Check: differs from PAN name (rent/owner?)","",conf(B.c));
+  [["Billing Address","addr"],["State","state"],["District","dist"],["PIN Code","pin"],["Electricity Provider","prov"],["Bill Number","billno"]].forEach(([f,k])=>{
+    const x=R[k]||{};add(f,x.v,x.f,x.v?(k==="pin"&&!/^\d{6}$/.test(x.v)?"Check: PIN must be 6 digits":"Check against bill"):"Missing","",conf(x.c))});
+  add("Client Name (Chat)",chat.cname||chat.client,"WhatsApp chat",chat.cname?"Check":chat.client?"Check: taken from sender name":"Missing","",chat.cname?"Medium":"Low");
+  add("Client Mobile",chat.phones[0],"WhatsApp chat",chat.phones.length>1?"Check: "+chat.phones.length+" numbers in chat ("+chat.phones.join(", ")+")":chat.phones[0]?"Check with client":"Missing","Not stated in chat – ask client","Medium");
+  add("Business Name",chat.biz,"WhatsApp chat",chat.biz?"Check":"Missing","Not mentioned in chat","Medium");
+  add("Business Address",chat.addr,"WhatsApp chat",chat.addr?"Check":"Missing","Not mentioned in chat","Medium");
+  add("Client Email",chat.emails[0],"WhatsApp chat",chat.emails[0]?"Check":"Missing","Not provided","Medium");
+  const miss=["Aadhaar Card","Photograph"].filter(t=>!docs.some(d=>d.type===t));
+  if(miss.length)add("Other documents missing",miss.join(", "),"–","Check","","–");
+  $("#sheet").innerHTML="<tr><th>Field</th><th>Extracted value</th><th>Source file</th><th>Verification</th><th>Missing info</th><th>Confidence</th></tr>"+rows.map(r=>{
+    const cls=r.st.startsWith("Verified")?"v":r.st==="Missing"?"m":"c";
+    return`<tr><td>${r.field}</td><td contenteditable>${esc(r.v)}</td><td>${esc(r.src)}</td><td class="${cls}">${esc(r.st)}</td><td>${esc(r.miss)}</td><td>${r.cf}</td></tr>`}).join("");
+  $("#out").hidden=false;
+}
+function pan(P){return P.f?"PAN not read clearly – re-upload":"PAN card not found in the ZIP"}
+$("#ok").onchange=e=>$("#csv").disabled=!e.target.checked;
+function rowsData(){return[...document.querySelectorAll("#sheet tr")].map(r=>[...r.cells].map(c=>c.innerText.trim()))}
+$("#csv").onclick=()=>{
+  const csv="\ufeff"+rowsData().map(r=>r.map(c=>'"'+c.replace(/"/g,'""')+'"').join(",")).join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="GST_Part_A_sheet.csv";a.click();
+};
+$("#cp").onclick=async()=>{
+  const t=rowsData().slice(1).map(r=>r[0]+": "+r[1]).join("\n");
+  try{await navigator.clipboard.writeText(t);$("#cp").textContent="Copied"}catch{$("#cp").textContent="Copy failed"}
+  setTimeout(()=>$("#cp").textContent="Copy values",1500);
+};
 </script></body></html>
